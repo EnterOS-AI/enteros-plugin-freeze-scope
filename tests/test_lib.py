@@ -95,3 +95,37 @@ class TestWarnToStderr:
         with mock.patch("sys.stderr", stderr):
             warn_to_stderr("warning message")
         assert "warning message" in stderr.getvalue()
+
+
+class TestGetRepoRoot:
+    """Tests for get_repo_root helper (imported from _lib)."""
+
+    def test_production_layout_returns_repo(self):
+        """Production: hook at <workspace>/<plugin>/hooks/hook.py → return the plugin repo."""
+        from _lib import get_repo_root
+
+        # /tmp/my-repo/hooks/hook.py → workspace=/tmp, relpath="my-repo/hooks/hook.py"
+        # relpath does NOT start with "hooks/" → production → return repo
+        result = get_repo_root("/tmp/my-repo/hooks/pre-edit-freeze.py")
+        assert result == "/tmp/my-repo"
+
+    def test_dev_layout_returns_workspace(self):
+        """Dev layout: hook at <workspace>/hooks/hook.py → workspace IS the repo."""
+        from _lib import get_repo_root
+
+        # /workspace/hooks/hook.py → workspace=/workspace, relpath="hooks/hook.py"
+        # relpath starts with "hooks/" → dev layout → return workspace
+        result = get_repo_root("/workspace/hooks/pre-edit-freeze.py")
+        assert result == "/workspace"
+
+    def test_real_repo_path_in_this_repo(self):
+        """Verify get_repo_root on the actual repo resolves to a valid root."""
+        from _lib import get_repo_root
+
+        # Hook is at: <repo>/hooks/pre-edit-freeze.py
+        hooks_dir = os.path.join(os.path.dirname(__file__), "..", "hooks")
+        hook_file = os.path.join(hooks_dir, "pre-edit-freeze.py")
+        result = get_repo_root(hook_file)
+        # Sanity: result is an absolute path and is a directory
+        assert os.path.isabs(result), f"result {result!r} is not absolute"
+        assert os.path.isdir(result), f"result {result!r} is not a directory"
