@@ -23,7 +23,8 @@ def main() -> None:
         return
 
     # Always allow .claude/ writes (so unfreeze still works)
-    if "/.claude/" in target or target.endswith("/.claude") or "/.claude" in target:
+    if ".claude/" in target or target.startswith(".claude") or \
+       "/.claude/" in target or target.startswith("/.claude"):
         return
 
     if allowed in target:
