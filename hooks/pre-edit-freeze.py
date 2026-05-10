@@ -3,10 +3,12 @@
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _lib import read_input, deny_pretooluse, warn_to_stderr  # noqa
+from _lib import get_repo_root, read_input, deny_pretooluse, warn_to_stderr  # noqa
 
-REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FREEZE = os.path.join(REPO, ".claude", "freeze")
+FREEZE = os.environ.get(
+    "FREEZE_PATH",
+    os.path.join(get_repo_root(__file__), ".claude", "freeze"),
+)
 
 
 def main() -> None:
